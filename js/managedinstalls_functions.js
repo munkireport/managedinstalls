@@ -53,3 +53,11 @@ var managedInstallStatus = function(colNumber, row){
     }
     col.html(status)
 }
+
+var format_managedinstalls_yes_no = function(colNumber, row){
+    var col = $('td:eq('+colNumber+')', row),
+        colvar = col.text();
+    colvar = colvar == '0' ? '<span class="label label-info">'+i18n.t('No')+'</span>' :
+    colvar = (colvar == '1' ? '<span class="label label-success">'+i18n.t('Yes')+'</span>' : colvar)
+    col.html(colvar)
+}

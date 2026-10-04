@@ -45,6 +45,8 @@ class Managedinstalls_processor extends Processor
             'status' => '',
             'type' => '',
             'munki_timestamp' => null,
+            'developer' => null,
+            'optional_install' => null,
         ];
 
         $new_installs = [];
@@ -78,10 +80,20 @@ class Managedinstalls_processor extends Processor
             if (isset($props['installed_size'])) {
                 $temp['size'] = $props['installed_size'];
             }
-            
+
             // Set timestamp
             if (isset($props['timestamp'])) {
                 $temp['munki_timestamp'] = $props['timestamp'];
+            }
+
+            // Set developer
+            if (isset($props['developer'])) {
+                $temp['developer'] = $props['developer'];
+            }
+
+            // Set timestamp
+            if (isset($props['optional_install'])) {
+                $temp['optional_install'] = $props['optional_install'];
             }
 
             $save_array[] = $temp;

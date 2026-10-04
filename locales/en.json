@@ -5,6 +5,8 @@
     "no_updates_pending": "No Updates Pending",
     "report": "Managed Installs Report",
     "title": "Managed Installs",
+    "developer": "Developer",
+    "optional_install": "Optional Install",
     "timestamp": "Date Processed",
     "widget": {
         "pending": {

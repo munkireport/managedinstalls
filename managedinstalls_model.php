@@ -16,6 +16,8 @@ class Managedinstalls_model extends Eloquent
       'status',
       'type',
       'munki_timestamp',
+      'developer',
+      'optional_install',
     ];
 
     public $timestamps = false;

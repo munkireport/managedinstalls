@@ -37,5 +37,7 @@ $factory->define(Managedinstalls_model::class, function (Faker\Generator $faker)
         'status' => $faker->randomElement(['install_failed', 'install_succeeded', 'installed', 'pending_install', 'pending_removal', 'removed', 'uninstall_failed', 'uninstalled']),
         'type' => $type,
         'munki_timestamp' => $faker->dateTimeBetween('-1 month')->format('U'),
+        'developer' => $type,
+        'optional_install' => $faker->boolean(),
     ];
 });

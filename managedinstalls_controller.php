@@ -96,7 +96,7 @@ class managedinstalls_controller extends Module_controller
     /**
      * Get package statistics
      *
-     * Get statistics about a packat
+     * Get statistics about a package
      *
      * @param string name Package name
      * @return {11:return type}

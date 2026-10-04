@@ -16,3 +16,5 @@ Table Schema
 * status - varchar(255) - Status of item when Munki last processed it
 * type - varchar(255) - Type of Munki item, will be either `applesus` or `munki`
 * munki_timestamp - big integer - When Munki processed the item
+* developer - text - Developer of Munki item
+* optional_install - Boolean - If item is an optional install

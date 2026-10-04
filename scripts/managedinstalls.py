@@ -28,10 +28,12 @@ log_file = CoreFoundation.CFPreferencesCopyAppValue( "LogFile", "ManagedInstalls
 if managed_install_dir:
     MANAGED_INSTALL_REPORT = os.path.join(managed_install_dir, 'ManagedInstallReport.plist')
     MANAGED_INSTALL_LOG = os.path.join(managed_install_dir, 'Logs/Install.log')
+    SELF_SERVE_MANIFEST = os.path.join(managed_install_dir, 'manifests/SelfServeManifest')
 
 else:
     MANAGED_INSTALL_REPORT = os.path.join(default_install_dir, 'ManagedInstallReport.plist')
     MANAGED_INSTALL_LOG = os.path.join(default_install_dir, 'Logs/Install.log')
+    SELF_SERVE_MANIFEST = os.path.join(default_install_dir, 'manifests/SelfServeManifest')
 
 if log_file:
     MANAGED_INSTALL_LOG = log_file.replace( "ManagedSoftwareUpdate.log", "Install.log")
@@ -42,7 +44,7 @@ if len(sys.argv) > 1:
         print('**** DEBUGGING ENABLED ****')
         DEBUG = True
 
-def add_items(item_list, install_list, status, item_type, log=""):
+def add_items(item_list, install_list, status, item_type, log="", optional_installs=False):
     """Add item to list and set status"""
     for item in item_list:
         # Check if applesus item
@@ -58,6 +60,10 @@ def add_items(item_list, install_list, status, item_type, log=""):
 
         install_list[name]['status'] = status
         install_list[name]['type'] = item_type
+
+        # Check if item is an optional install item
+        if optional_installs and name in optional_installs:
+            install_list[name]['optional_install'] = True
 
 
 def add_removeditems(item_list, install_list, log):
@@ -107,7 +113,7 @@ def remove_result(item_list, install_list):
             install_list[item['name']]['display_name'] = item['display_name']
 
 
-def install_result(item_list, install_list):
+def install_result(item_list, install_list, optional_installs=False):
     """Update list according to result"""
     for item in item_list:
         if 'time' in item:
@@ -125,11 +131,31 @@ def install_result(item_list, install_list):
         else:
             install_list[name]['status'] = 'install_failed'
 
+        # Check if item is an optional install item
+        if optional_installs and name in optional_installs:
+            install_list[name]['optional_install'] = True
+
+
+def get_self_serve_items():
+
+    # Get list of optional installed items
+    if os.path.isfile(SELF_SERVE_MANIFEST):
+        with open(SELF_SERVE_MANIFEST, 'rb') as fp:
+            self_serve = plistlib.load(fp)
+
+        if "managed_installs" in self_serve:
+            return self_serve["managed_installs"]
+        else:
+            return False
+
+    else:
+        return False 
+
 
 def filter_item(item):
     """Only return specified keys"""
     keys = ["display_name", "installed_version", "installed_size",
-            "version_to_install", "installed", "note"]
+            "version_to_install", "installed", "note", "developer"]
 
     out = {}
     for key in keys:
@@ -145,7 +171,7 @@ def filter_item(item):
 def filter_item_log(item, name, log):
     """Only return specified keys"""
     keys = ["display_name", "installed_version", "installed_size",
-            "version_to_install", "installed", "note"]
+            "version_to_install", "installed", "note", "developer"]
 
     out = {}
     for key in keys:
@@ -189,6 +215,7 @@ def string_to_time(date_time):
             except Exception:
                 return date_time
 
+
 def main():
     """Main"""
 
@@ -216,28 +243,31 @@ def main():
         for line in log_content.split("\n"):
             install_log.insert(0, line)
 
+    # Get optional install items
+    optional_installs = get_self_serve_items()
+
     # pylint: disable=E1103
     install_list = {}
     if install_report.get('ManagedInstalls'):
         # Log search
-        add_items(install_report['ManagedInstalls'], install_list, 'installed', 'munki', install_log)
+        add_items(install_report['ManagedInstalls'], install_list, 'installed', 'munki', install_log, optional_installs)
     if install_report.get('AppleUpdates'):
-        add_items(install_report['AppleUpdates'], install_list, 'pending_install', 'applesus')
+        add_items(install_report['AppleUpdates'], install_list, 'pending_install', 'applesus', optional_installs)
     if install_report.get('ProblemInstalls'):
-        add_items(install_report['ProblemInstalls'], install_list, 'install_failed', 'munki')
+        add_items(install_report['ProblemInstalls'], install_list, 'install_failed', 'munki', optional_installs)
     if install_report.get('ItemsToRemove'):
-        add_items(install_report['ItemsToRemove'], install_list, 'pending_removal', 'munki')
+        add_items(install_report['ItemsToRemove'], install_list, 'pending_removal', 'munki', optional_installs)
     if install_report.get('RemovedItems'):
         # Log search
         add_removeditems(install_report['RemovedItems'], install_list, install_log)
     if install_report.get('ItemsToInstall'):
-        add_items(install_report['ItemsToInstall'], install_list, 'pending_install', 'munki')
+        add_items(install_report['ItemsToInstall'], install_list, 'pending_install', 'munki', optional_installs)
 
     # Update install_list with results
     if install_report.get('RemovalResults'):
         remove_result(install_report['RemovalResults'], install_list)
     if install_report.get('InstallResults'):
-        install_result(install_report['InstallResults'], install_list)
+        install_result(install_report['InstallResults'], install_list, optional_installs)
     # pylint: enable=E1103
 
     if DEBUG:
