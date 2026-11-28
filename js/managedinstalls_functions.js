@@ -10,12 +10,18 @@ var initializeManagedInstalls = function(pkgName, pkgVersion){
     managedInstallsVariables.pkgName = decodeURIComponent(pkgName);
     managedInstallsVariables.pkgVersion = decodeURIComponent(pkgVersion);
     if(pkgName){
-        // Set name on heading
-        $('h3>span:first').text(managedInstallsVariables.pkgName);
-
+        var titleText = managedInstallsVariables.pkgName;
         if(pkgVersion){
-            // Add version to heading
-            $('h3>span:first').text(managedInstallsVariables.pkgName + ' ('+managedInstallsVariables.pkgVersion+')');
+            titleText = managedInstallsVariables.pkgName + ' ('+managedInstallsVariables.pkgVersion+')';
+        }
+        var $title = $('h3>span:first');
+        // Local app icon on filtered listing heading (e.g. …/listing/GoogleChrome)
+        if (typeof mr.appIcon === 'function' && mr.appIconsEnabled()) {
+            $title.empty().append(
+                mr.appIcon(managedInstallsVariables.pkgName, managedInstallsVariables.pkgName, titleText)
+            );
+        } else {
+            $title.text(titleText);
         }
     }
 }
@@ -60,4 +66,15 @@ var format_managedinstalls_yes_no = function(colNumber, row){
     colvar = colvar == '0' ? '<span class="label label-info">'+i18n.t('No')+'</span>' :
     colvar = (colvar == '1' ? '<span class="label label-success">'+i18n.t('Yes')+'</span>' : colvar)
     col.html(colvar)
+}
+
+// Local app icons (custom.js). Name is the previous column in managed_installs_listing.
+var managedInstallAppIcon = function(colNumber, row){
+    if (typeof mr.appIcon !== 'function' || !mr.appIconsEnabled()) {
+        return;
+    }
+    var col = $('td:eq('+colNumber+')', row),
+        displayName = col.text(),
+        name = $('td:eq('+(colNumber - 1)+')', row).text();
+    col.empty().append(mr.appIcon(name, displayName));
 }
