@@ -5,12 +5,16 @@
     "no_updates_pending": "No Updates Pending",
     "report": "Managed Installs Report",
     "title": "Managed Installs",
+    "timestamp": "Date Processed",
     "developer": "Developer",
     "optional_install": "Optional Install",
-    "timestamp": "Date Processed",
     "widget": {
         "pending": {
-            "title": "Clients With Pending Installs"
+            "title": "Clients With Pending Installs",
+            "tooltip": "Clients with pending Munki installs and counts."
+        },
+        "failing": {
+            "tooltip": "Clients with failed Munki installs in the last 24 hours."
         },
         "pending_apple": {
             "title": "Pending Apple Updates",

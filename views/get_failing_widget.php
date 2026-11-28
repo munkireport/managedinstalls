@@ -1,6 +1,6 @@
 <div class="col-lg-4 col-md-6">
     <div class="panel panel-default" id="failing-widget">
-        <div class="panel-heading">
+        <div class="panel-heading" data-container="body" data-i18n="[title]managedinstalls.widget.failing.tooltip">
             <h3 class="panel-title"><i class="fa fa-warning"></i>
                 <span data-i18n="managedinstalls.failing_clients"></span>
                 <list-link data-url="/show/listing/reportdata/clients"></list-link>

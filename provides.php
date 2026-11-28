@@ -1,6 +1,7 @@
 <?php
 
 return array(
+    'icon' => 'fa-boxes-packing',
     'listings' => array(
         'managed_installs' => array('view' => 'managed_installs_listing', 'i18n' => 'managedinstalls.title'),
     ),
