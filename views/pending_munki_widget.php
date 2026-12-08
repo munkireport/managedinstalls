@@ -23,7 +23,11 @@ $(document).on('appUpdate', function(e, lang) {
                     url = appUrl+'/module/managedinstalls/listing/'+d.name+'#pending_install',
                     display_name = d.display_name || d.name;
 
-                box.append('<a href="'+url+'" class="list-group-item">'+display_name+' '+d.version+badge+'</a>');
+                box.append($('<a>')
+                    .addClass('list-group-item')
+                    .attr('href', url)
+                    .text(display_name+' '+d.version)
+                    .append(badge));
             });
         }
         else{
