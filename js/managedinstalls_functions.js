@@ -50,14 +50,14 @@ var managedInstallStatus = function(colNumber, row){
         status = col.text();
     if(mr.statusFormat[status]){
         status = '<span class = "label label-'+mr.statusFormat[status].type+'">'+status.charAt(0).toUpperCase() + status.slice(1).replace("_i", ' I').replace("_s", ' S').replace("_r", ' R').replace("_f", ' F')+'</span>'
+        col.html(status)
     }
-    col.html(status)
 }
 
 var format_managedinstalls_yes_no = function(colNumber, row){
     var col = $('td:eq('+colNumber+')', row),
         colvar = col.text();
     colvar = colvar == '0' ? '<span class="label label-info">'+i18n.t('No')+'</span>' :
-    colvar = (colvar == '1' ? '<span class="label label-success">'+i18n.t('Yes')+'</span>' : colvar)
+    colvar = (colvar == '1' ? '<span class="label label-success">'+i18n.t('Yes')+'</span>' : col.html())
     col.html(colvar)
 }
