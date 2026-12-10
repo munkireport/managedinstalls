@@ -5,8 +5,8 @@ use munkireport\processors\Processor;
 
 class Managedinstalls_processor extends Processor
 {
-    public $timestamp;
-    
+    private $timestamp;
+
     public function run($data)
     {
         $this->timestamp = date('Y-m-d H:i:s');
@@ -80,10 +80,10 @@ class Managedinstalls_processor extends Processor
             if (isset($props['installed_size'])) {
                 $temp['size'] = $props['installed_size'];
             }
-
-            // Set timestamp
+            
+            // Set timestamp (column is bigInteger: expect Unix timestamp; normalize if client sent date string)
             if (isset($props['timestamp'])) {
-                $temp['munki_timestamp'] = $props['timestamp'];
+                $temp['munki_timestamp'] = $this->_normalizeMunkiTimestamp($props['timestamp']);
             }
 
             // Set developer
@@ -91,7 +91,7 @@ class Managedinstalls_processor extends Processor
                 $temp['developer'] = $props['developer'];
             }
 
-            // Set timestamp
+            // Set optional install flag
             if (isset($props['optional_install'])) {
                 $temp['optional_install'] = $props['optional_install'];
             }
@@ -116,6 +116,25 @@ class Managedinstalls_processor extends Processor
         $this->_storeEvents($new_installs, $uninstalls);
 
         return $this;
+    }
+
+    /**
+     * Normalize munki_timestamp to integer (Unix timestamp) for bigInteger column.
+     * Accepts numeric string/int from client; converts date strings to avoid SQL error.
+     *
+     * @param mixed $value
+     * @return int|null
+     */
+    private function _normalizeMunkiTimestamp($value)
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (is_numeric($value)) {
+            return (int) $value;
+        }
+        $ts = @strtotime((string) $value);
+        return ($ts !== false) ? $ts : null;
     }
 
     private function _storeEvents($new_installs, $uninstalls)

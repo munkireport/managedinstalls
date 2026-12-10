@@ -3,7 +3,7 @@
 <div class="container">
   <div class="row">
     <div class="col-lg-12">
-      <h3><span data-i18n="managedinstalls.installratio_report"></span> <span id="total-count" class='label label-primary'>…</span></h3>
+      <h3><i class="fa fa-boxes-packing"></i> <span data-i18n="managedinstalls.installratio_report"></span> <span id="total-count" class='label label-primary'>…</span></h3>
       <table id="pkg-stats-table" class="table table-striped">
         <thead>
           <tr>
@@ -57,12 +57,23 @@ $(document).on('appReady', function(e, lang) {
         $('#pkg-stats-table').dataTable({
             data: dataSet,
             serverSide: false,
+            deferRender: true,
             order: [0,'asc'],
+            columnDefs: [{ targets: '_all', render: $.fn.dataTable.render.text() }],
             createdRow: function( nRow, aData, iDataIndex ) {
-                var name=$('td:eq(0)', nRow).text(),
-                    version=$('td:eq(1)', nRow).text();
-                $('td:eq(0)', nRow).html('<a href="'+linkUrl+name+'">'+name+'</a>');
-                $('td:eq(1)', nRow).html('<a href="'+linkUrl+name+'/'+version+'">'+version+'</a>');
+                var name = aData[0],
+                    version = aData[1],
+                    displayname = aData[2];
+                $('td:eq(0)', nRow).empty().append(
+                    $('<a>').attr('href', linkUrl + encodeURIComponent(name)).text(name)
+                );
+                $('td:eq(1)', nRow).empty().append(
+                    $('<a>').attr('href', linkUrl + encodeURIComponent(name) + '/' + encodeURIComponent(version)).text(version)
+                );
+                // Local app icons (custom.js). Keep aData plain text for search/sort.
+                if (typeof mr.appIcon === 'function' && mr.appIconsEnabled()) {
+                    $('td:eq(2)', nRow).empty().append(mr.appIcon(name, displayname));
+                }
             },
             drawCallback: function( oSettings ) {
                 $('#total-count').html(oSettings.fnRecordsTotal());

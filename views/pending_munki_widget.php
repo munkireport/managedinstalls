@@ -19,11 +19,20 @@ $(document).on('appUpdate', function(e, lang) {
 
         if(data.length){
             $.each(data, function(i,d){
-                var badge = '<span class="badge pull-right">'+d.count+'</span>',
-                    url = appUrl+'/module/managedinstalls/listing/'+d.name+'#pending_install',
-                    display_name = d.display_name || d.name;
+                var url = appUrl+'/module/managedinstalls/listing/'+encodeURIComponent(d.name)+'#pending_install',
+                    display_name = d.display_name || d.name,
+                    $a = $('<a>').attr('href', url).addClass('list-group-item');
 
-                box.append('<a href="'+url+'" class="list-group-item">'+display_name+' '+d.version+badge+'</a>');
+                // Name + version in one label so they share a baseline (version
+                // as a sibling text node sits low next to .mr-app-icon-label).
+                var label = display_name + ' ' + d.version;
+                if (typeof mr.appIcon === 'function' && mr.appIconsEnabled()) {
+                    $a.append(mr.appIcon(d.name, display_name, label));
+                } else {
+                    $a.append(document.createTextNode(label));
+                }
+                $a.append($('<span class="badge pull-right">').text(d.count));
+                box.append($a);
             });
         }
         else{

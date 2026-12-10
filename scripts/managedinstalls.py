@@ -149,7 +149,7 @@ def get_self_serve_items():
             return False
 
     else:
-        return False 
+        return False
 
 
 def filter_item(item):
@@ -205,16 +205,19 @@ def string_to_time(date_time):
     if (date_time == "0" or date_time == 0):
         return ""
     else:
+        # Normalize Z (UTC) to +00:00 so %z can parse it (e.g. 2026-02-25 00:58:40.971Z)
+        date_time = str(date_time).strip()
+        if date_time.endswith('Z'):
+            date_time = date_time[:-1] + '+00:00'
         try:
-            # Munki 7 and newer log
-            return str(int(time.mktime(time.strptime(str(date_time), '%Y-%m-%d %H:%M:%S.%f%z')))) # 2025-07-20 07:22:52.533-05:00
+            # Munki 7 and newer log (incl. Z-style UTC)
+            return str(int(time.mktime(time.strptime(date_time, '%Y-%m-%d %H:%M:%S.%f%z')))) # 2025-07-20 07:22:52.533-05:00
         except Exception:
             try:
                 # Munki 6 and older log
-                return str(int(time.mktime(time.strptime(str(date_time), '%b %d %Y %H:%M:%S %z')))) # Jul 06 2025 06:19:55 -0500
+                return str(int(time.mktime(time.strptime(date_time, '%b %d %Y %H:%M:%S %z')))) # Jul 06 2025 06:19:55 -0500
             except Exception:
                 return date_time
-
 
 def main():
     """Main"""
@@ -252,16 +255,16 @@ def main():
         # Log search
         add_items(install_report['ManagedInstalls'], install_list, 'installed', 'munki', install_log, optional_installs)
     if install_report.get('AppleUpdates'):
-        add_items(install_report['AppleUpdates'], install_list, 'pending_install', 'applesus', optional_installs)
+        add_items(install_report['AppleUpdates'], install_list, 'pending_install', 'applesus', optional_installs=optional_installs)
     if install_report.get('ProblemInstalls'):
-        add_items(install_report['ProblemInstalls'], install_list, 'install_failed', 'munki', optional_installs)
+        add_items(install_report['ProblemInstalls'], install_list, 'install_failed', 'munki', optional_installs=optional_installs)
     if install_report.get('ItemsToRemove'):
-        add_items(install_report['ItemsToRemove'], install_list, 'pending_removal', 'munki', optional_installs)
+        add_items(install_report['ItemsToRemove'], install_list, 'pending_removal', 'munki', optional_installs=optional_installs)
     if install_report.get('RemovedItems'):
         # Log search
         add_removeditems(install_report['RemovedItems'], install_list, install_log)
     if install_report.get('ItemsToInstall'):
-        add_items(install_report['ItemsToInstall'], install_list, 'pending_install', 'munki', optional_installs)
+        add_items(install_report['ItemsToInstall'], install_list, 'pending_install', 'munki', optional_installs=optional_installs)
 
     # Update install_list with results
     if install_report.get('RemovalResults'):
