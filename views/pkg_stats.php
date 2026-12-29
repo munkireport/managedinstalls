@@ -70,10 +70,6 @@ $(document).on('appReady', function(e, lang) {
                 $('td:eq(1)', nRow).empty().append(
                     $('<a>').attr('href', linkUrl + encodeURIComponent(name) + '/' + encodeURIComponent(version)).text(version)
                 );
-                // Local app icons (custom.js). Keep aData plain text for search/sort.
-                if (typeof mr.appIcon === 'function' && mr.appIconsEnabled()) {
-                    $('td:eq(2)', nRow).empty().append(mr.appIcon(name, displayname));
-                }
             },
             drawCallback: function( oSettings ) {
                 $('#total-count').html(oSettings.fnRecordsTotal());

@@ -26,11 +26,7 @@ $(document).on('appUpdate', function(e, lang) {
                 // Name + version in one label so they share a baseline (version
                 // as a sibling text node sits low next to .mr-app-icon-label).
                 var label = display_name + ' ' + d.version;
-                if (typeof mr.appIcon === 'function' && mr.appIconsEnabled()) {
-                    $a.append(mr.appIcon(d.name, display_name, label));
-                } else {
-                    $a.append(document.createTextNode(label));
-                }
+                $a.append(document.createTextNode(label));
                 $a.append($('<span class="badge pull-right">').text(d.count));
                 box.append($a);
             });

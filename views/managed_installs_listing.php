@@ -21,7 +21,6 @@ $this->view('listings/default',
     [
       "column" => "managedinstalls.display_name",
       "i18n_header" => "displayname",
-      "formatter" => "managedInstallAppIcon",
     ],
     ["column" => "managedinstalls.version", "i18n_header" => "version",],
     [
