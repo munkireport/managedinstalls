@@ -107,41 +107,52 @@ class managedinstalls_controller extends Module_controller
         if (! $this->authorized()) {
             $out['error'] = 'Not authorized';
         } else {
-
-
-            $query = Managedinstalls_model::selectRaw('name, version, display_name, managedinstalls.status, COUNT(*) as count')
+            $query = Managedinstalls_model::selectRaw('name, version, display_name')
+                ->selectRaw("SUM(CASE WHEN managedinstalls.status IN ('installed', 'install_succeeded') THEN 1 ELSE 0 END) AS installed")
+                ->selectRaw("SUM(CASE WHEN managedinstalls.status = 'install_failed' THEN 1 ELSE 0 END) AS install_failed")
+                ->selectRaw("SUM(CASE WHEN managedinstalls.status = 'pending_install' THEN 1 ELSE 0 END) AS pending_install")
+                ->selectRaw("SUM(CASE WHEN managedinstalls.status = 'removed' THEN 1 ELSE 0 END) AS removed")
+                ->selectRaw("SUM(CASE WHEN managedinstalls.status = 'pending_removal' THEN 1 ELSE 0 END) AS pending_removal")
+                ->selectRaw("SUM(CASE WHEN managedinstalls.status = 'uninstalled' THEN 1 ELSE 0 END) AS uninstalled")
+                ->selectRaw("SUM(CASE WHEN managedinstalls.status = 'uninstall_failed' THEN 1 ELSE 0 END) AS uninstall_failed")
                 ->filter()
-                ->groupBy('managedinstalls.status', 'name', 'display_name', 'version')
+                ->groupBy('name', 'display_name', 'version')
                 ->orderBy('version', 'desc');
 
-                if ($pkg) {
+            if ($pkg) {
                 $query = $query->where('name', '=', $pkg);
             }
 
-            // Convert to list
+            $statusKeys = [
+                'installed',
+                'install_failed',
+                'pending_install',
+                'removed',
+                'pending_removal',
+                'uninstalled',
+                'uninstall_failed',
+            ];
+
             foreach ($query->get()->toArray() as $rs) {
-                $status = $rs['status'] == 'install_succeeded' ? 'installed' : $rs['status'];
-                $key = $rs['name'] . $rs['version'];
-                if (isset($out[$key])) {
-                    if (isset($out[$key][$status])) {
-                        // $key exists, add count
-                        $out[$key][$status] += $rs['count'];
-                    } else {
-                        $out[$key][$status] = $rs['count'];
+                $row = [
+                    'name' => $rs['name'],
+                    'version' => $rs['version'],
+                    'display_name' => $rs['display_name'],
+                ];
+
+                foreach ($statusKeys as $statusKey) {
+                    $count = isset($rs[$statusKey]) ? (int) $rs[$statusKey] : 0;
+                    if ($count > 0) {
+                        $row[$statusKey] = $count;
                     }
-                } else {
-                    $out[$key] = array(
-                        'name' => $rs['name'],
-                        'version' => $rs['version'],
-                        'display_name' => $rs['display_name'],
-                        $status => $rs['count'],
-                    );
                 }
+
+                $out[] = $row;
             }
         }
 
         $obj = new View();
-        $obj->view('json', array('msg' => array_values($out)));
+        $obj->view('json', array('msg' => $out));
     }
 
 

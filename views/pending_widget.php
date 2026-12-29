@@ -1,6 +1,6 @@
 <div class="col-lg-4 col-md-6">
     <div class="panel panel-default" id="pending-widget">
-        <div class="panel-heading">
+        <div class="panel-heading" data-container="body" data-i18n="[title]managedinstalls.widget.pending.tooltip">
             <h3 class="panel-title"><i class="fa fa-moon-o"></i>
                 <span data-i18n="managedinstalls.widget.pending.title"></span>
                 <list-link data-url="/module/managedinstalls/listing/#pending_install"></list-link>
