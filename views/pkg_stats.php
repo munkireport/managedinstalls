@@ -58,11 +58,14 @@ $(document).on('appReady', function(e, lang) {
             data: dataSet,
             serverSide: false,
             order: [0,'asc'],
+            columnDefs: [
+                {targets: '_all', render: $.fn.dataTable.render.text()}
+            ],
             createdRow: function( nRow, aData, iDataIndex ) {
                 var name=$('td:eq(0)', nRow).text(),
                     version=$('td:eq(1)', nRow).text();
-                $('td:eq(0)', nRow).html('<a href="'+linkUrl+name+'">'+name+'</a>');
-                $('td:eq(1)', nRow).html('<a href="'+linkUrl+name+'/'+version+'">'+version+'</a>');
+                $('td:eq(0)', nRow).empty().append($('<a>').attr('href', linkUrl+name).text(name));
+                $('td:eq(1)', nRow).empty().append($('<a>').attr('href', linkUrl+name+'/'+version).text(version));
             },
             drawCallback: function( oSettings ) {
                 $('#total-count').html(oSettings.fnRecordsTotal());

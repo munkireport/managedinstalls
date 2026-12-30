@@ -27,7 +27,11 @@ $(document).on('appUpdate', function(e, lang) {
                     url = appUrl+'/clients/detail/'+d.serial_number+'#tab_munki';
 
                 d.computer_name = d.computer_name || i18n.t('empty');
-                box.append('<a href="'+url+'" class="list-group-item">'+d.computer_name+badge+'</a>');
+                box.append($('<a>')
+                    .addClass('list-group-item')
+                    .attr('href', url)
+                    .text(d.computer_name)
+                    .append(badge));
             });
         }
         else{
